@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALDO NICO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            background: #f5f5dc;
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: #00c853;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .logo svg {
+            width: 35px;
+            height: 35px;
+            fill: white;
+        }
+
+        h1 {
+            color: #2d2d2d;
+            font-size: 48px;
+            font-weight: 300;
+            margin: 10px 0;
+        }
+
+        .balance-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .balance-label {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .balance-amount {
+            font-size: 52px;
+            font-weight: 600;
+            color: #00c853;
+            margin: 10px 0;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            font-size: 18px;
+            font-family: 'Source Sans 3', sans-serif;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0,200,83,0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            font-family: 'Source Sans 3', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: #00c853;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #00b248;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,200,83,0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        .expenses-list {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .expense-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .expense-description {
+            font-size: 16px;
+            color: #2d2d2d;
+            font-weight: 400;
+        }
+
+        .expense-amount {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ff5252;
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Source Sans 3', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #00c853;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #00b248;
+        }
+
+        .btn-delete {
+            background: #ff5252;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #ff3838;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            font-size: 16px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .config-note {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .config-note strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            
+
+            <div class="header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" fill="none" stroke="white" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="3" fill="white"/>
+                    </svg>
+                </div>
+                <h1>SALDO NICO</h1>
+            </div>
+
+            <div class="balance-section">
+                <div class="balance-label">Saldo disponible</div>
+                <div class="balance-amount" id="balance">$ 0,00</div>
+            </div>
+
+            <div id="loading" class="loading hidden">Cargando...</div>
+
+            <div id="initialSetup">
+                <div class="input-group">
+                    <label>Ingresá tu saldo inicial</label>
+                    <input type="number" id="initialAmount" placeholder="0.00" step="0.01">
+                </div>
+                <button class="btn btn-primary" id="btnStart">Comenzar</button>
+            </div>
+
+            <div id="expenseSection" class="hidden">
+                <div class="input-group">
+                    <label>Fecha del gasto</label>
+                    <input type="date" id="expenseDate">
+                </div>
+                <div class="input-group">
+                    <label>Monto</label>
+                    <input type="number" id="expenseAmount" placeholder="0.00" step="0.01">
+                </div>
+                <button class="btn btn-primary" id="btnAddExpense">Registrar gasto</button>
+                <button class="btn btn-secondary" id="btnReset">Reiniciar</button>
+            </div>
+        </div>
+
+        <div class="card" id="expensesList" style="display: none;">
+            <h3 style="margin-bottom: 15px; color: #2d2d2d; font-weight: 600;">Gastos registrados</h3>
+            <div class="expenses-list" id="expenses">
+                <div class="empty-state">No hay gastos registrados</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ REEMPLAZÁ ESTAS CREDENCIALES CON LAS TUYAS
+        const SUPABASE_URL = 'https://xbsfputwbnbagcmjqegl.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_3_TBTvubaKP7RYKofPi-eg_d5MLgST0';
+        
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        let balance = 0;
+        let expenses = [];
+        let balanceId = null;
+
+        // Event listeners
+        document.getElementById('btnStart').addEventListener('click', setInitialBalance);
+        document.getElementById('btnAddExpense').addEventListener('click', addExpense);
+        document.getElementById('btnReset').addEventListener('click', resetApp);
+
+        // Cargar datos al iniciar
+        window.addEventListener('load', function() {
+            loadData();
+            subscribeToChanges();
+        });
+
+        async function loadData() {
+            showLoading(true);
+            try {
+                // Cargar balance
+                const { data: balanceData } = await supabaseClient
+                    .from('balance')
+                    .select('*')
+                    .limit(1)
+                    .single();
+
+                if (balanceData) {
+                    balance = parseFloat(balanceData.amount);
+                    balanceId = balanceData.id;
+                    document.getElementById('initialSetup').classList.add('hidden');
+                    document.getElementById('expenseSection').classList.remove('hidden');
+                }
+
+                // Cargar gastos
+                const { data: expensesData } = await supabaseClient
+                    .from('expenses')
+                    .select('*')
+                    .order('date', { ascending: false });
+
+                if (expensesData) {
+                    expenses = expensesData;
+                }
+
+                updateBalance();
+                updateExpensesList();
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                alert('Error al cargar los datos. Verificá tu conexión.');
+            }
+            showLoading(false);
+        }
+
+        function subscribeToChanges() {
+            // Suscribirse a cambios en balance
+            supabaseClient
+                .channel('balance-changes')
+                .on('postgres_changes', 
+                    { event: '*', schema: 'public', table: 'balance' }, 
+                    (payload) => {
+                        if (payload.new) {
+                            balance = parseFloat(payload.new.amount);
+                            updateBalance();
+                        }
+                    }
+                )
+                .subscribe();
+
+            // Suscribirse a cambios en gastos
+            supabaseClient
+                .channel('expenses-changes')
+                .on('postgres_changes', 
+                    { event: '*', schema: 'public', table: 'expenses' }, 
+                    () => {
+                        loadData();
+                    }
+                )
+                .subscribe();
+        }
+
+        async function setInitialBalance() {
+            const amount = parseFloat(document.getElementById('initialAmount').value);
+            if (isNaN(amount) || amount <= 0) {
+                alert('Por favor ingresá un monto válido');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const { data, error } = await supabaseClient
+                    .from('balance')
+                    .insert([{ amount: amount }])
+                    .select()
+                    .single();
+
+                if (error) throw error;
+
+                balance = amount;
+                balanceId = data.id;
+                updateBalance();
+                document.getElementById('initialSetup').classList.add('hidden');
+                document.getElementById('expenseSection').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al guardar el saldo. Verificá tu configuración de Supabase.');
+            }
+            showLoading(false);
+        }
+
+        async function addExpense() {
+            const date = document.getElementById('expenseDate').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+
+            if (!date) {
+                alert('Por favor seleccioná una fecha');
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert('Por favor ingresá un monto válido');
+                return;
+            }
+            if (amount > balance) {
+                alert('No tenés saldo suficiente');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                // Insertar gasto
+                const { error: expenseError } = await supabaseClient
+                    .from('expenses')
+                    .insert([{ date: date, amount: amount }]);
+
+                if (expenseError) throw expenseError;
+
+                // Actualizar balance
+                const newBalance = balance - amount;
+                const { error: balanceError } = await supabaseClient
+                    .from('balance')
+                    .update({ amount: newBalance })
+                    .eq('id', balanceId);
+
+                if (balanceError) throw balanceError;
+
+                balance = newBalance;
+                updateBalance();
+                
+                document.getElementById('expenseDate').value = '';
+                document.getElementById('expenseAmount').value = '';
+                
+                await loadData();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al registrar el gasto');
+            }
+            showLoading(false);
+        }
+
+        async function editExpense(id) {
+            const expense = expenses.find(exp => exp.id === id);
+            if (!expense) return;
+
+            const newDate = prompt('Nueva fecha (formato YYYY-MM-DD):', expense.date);
+            if (!newDate) return;
+
+            const newAmount = parseFloat(prompt('Nuevo monto:', expense.amount));
+            if (isNaN(newAmount) || newAmount <= 0) {
+                alert('Monto inválido');
+                return;
+            }
+
+            const balanceDifference = expense.amount - newAmount;
+            const newBalance = balance + balanceDifference;
+
+            if (newBalance < 0) {
+                alert('No tenés saldo suficiente');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                // Actualizar gasto
+                const { error: expenseError } = await supabaseClient
+                    .from('expenses')
+                    .update({ date: newDate, amount: newAmount })
+                    .eq('id', id);
+
+                if (expenseError) throw expenseError;
+
+                // Actualizar balance
+                const { error: balanceError } = await supabaseClient
+                    .from('balance')
+                    .update({ amount: newBalance })
+                    .eq('id', balanceId);
+
+                if (balanceError) throw balanceError;
+
+                await loadData();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al modificar el gasto');
+            }
+            showLoading(false);
+        }
+
+        async function deleteExpense(id) {
+            if (!confirm('¿Estás seguro de eliminar este gasto?')) return;
+
+            const expense = expenses.find(exp => exp.id === id);
+            if (!expense) return;
+
+            showLoading(true);
+            try {
+                // Eliminar gasto
+                const { error: expenseError } = await supabaseClient
+                    .from('expenses')
+                    .delete()
+                    .eq('id', id);
+
+                if (expenseError) throw expenseError;
+
+                // Actualizar balance
+                const newBalance = balance + expense.amount;
+                const { error: balanceError } = await supabaseClient
+                    .from('balance')
+                    .update({ amount: newBalance })
+                    .eq('id', balanceId);
+
+                if (balanceError) throw balanceError;
+
+                await loadData();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al eliminar el gasto');
+            }
+            showLoading(false);
+        }
+
+        async function resetApp() {
+            if (!confirm('¿Estás seguro de que querés reiniciar la app? Se perderán todos los datos.')) return;
+
+            showLoading(true);
+            try {
+                // Eliminar todos los gastos
+                await supabaseClient.from('expenses').delete().neq('id', 0);
+
+                // Eliminar balance
+                if (balanceId) {
+                    await supabaseClient.from('balance').delete().eq('id', balanceId);
+                }
+
+                balance = 0;
+                expenses = [];
+                balanceId = null;
+                updateBalance();
+                updateExpensesList();
+                document.getElementById('initialSetup').classList.remove('hidden');
+                document.getElementById('expenseSection').classList.add('hidden');
+                document.getElementById('initialAmount').value = '';
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al reiniciar la app');
+            }
+            showLoading(false);
+        }
+
+        function updateBalance() {
+            const formatted = balance.toLocaleString('es-AR', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            });
+            document.getElementById('balance').textContent = `$ ${formatted}`;
+        }
+
+        function updateExpensesList() {
+            const expensesList = document.getElementById('expenses');
+            const expensesCard = document.getElementById('expensesList');
+            
+            if (expenses.length === 0) {
+                expensesList.innerHTML = '<div class="empty-state">No hay gastos registrados</div>';
+                expensesCard.style.display = 'none';
+            } else {
+                expensesCard.style.display = 'block';
+                expensesList.innerHTML = expenses.map(exp => {
+                    const dateFormatted = new Date(exp.date + 'T00:00:00').toLocaleDateString('es-AR', { 
+                        day: '2-digit', 
+                        month: '2-digit', 
+                        year: 'numeric' 
+                    });
+                    const amountFormatted = exp.amount.toLocaleString('es-AR', { 
+                        minimumFractionDigits: 2, 
+                        maximumFractionDigits: 2 
+                    });
+                    return `
+                        <div class="expense-item">
+                            <div class="expense-info">
+                                <span class="expense-description">${dateFormatted}</span>
+                                <span class="expense-amount">-$ ${amountFormatted}</span>
+                            </div>
+                            <div class="expense-actions">
+                                <button class="btn-small btn-edit" onclick="editExpense(${exp.id})">Modificar</button>
+                                <button class="btn-small btn-delete" onclick="deleteExpense(${exp.id})">Eliminar</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+        }
+    </script>
+</body>
+</html>
